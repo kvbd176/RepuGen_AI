@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.venv/
+backend/venv/
+
+# Environment variables
+.env
+backend/.env
+
+# Uploaded files
+backend/app/uploads/
+
+# Vector database
+backend/app/vector_db/faiss.index
+backend/app/vector_db/metadata.json
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
