@@ -1,73 +1,25 @@
 from sqlalchemy.orm import Session
-
 from app.models.user import User
-
-from app.services.retrieval_service import RetrievalService
-from app.services.llm_service import LLMService
-from app.services.report_service import ReportService
-
-from app.utils.prompt_loader import load_prompt
-
+from app.ai.ai_analysis_service import AIAnalysisService
 
 class GapService:
-
     def __init__(self):
-        self.retriever = RetrievalService()
-        self.llm = LLMService()
-        self.reports = ReportService()
+        self.ai = AIAnalysisService()
 
-    def generate(
-        self,
-        db: Session,
-        user: User,
-        paper_id: int
-    ):
-
-        chunks = self.retriever.search(
+    def generate(self,db: Session,user: User,paper_id: int):
+        result = self.ai.generate(
             db=db,
+            user=user,
             paper_id=paper_id,
-            query="limitations weaknesses future work research gaps improvements",
+            module="research_gap",
+            title="Research Gap Analysis",
+            report_type="RESEARCH_GAP",
+            retrieval_query=(
+                "limitations weaknesses future work "
+                "research gaps improvements"
+            ),
             top_k=15
         )
-
-        if not chunks:
-            return {
-                "message": "No information found for this paper."
-            }
-
-        context = "\n\n".join(
-            chunk["text"]
-            for chunk in chunks
-        )
-
-        prompt = load_prompt("gap")
-
-        messages = [
-            {
-                "role": "system",
-                "content": prompt
-            },
-            {
-                "role": "user",
-                "content": context
-            }
-        ]
-
-        answer = self.llm.generate(messages)
-
-        report = self.reports.create(
-            db=db,
-            user_id=user.id,
-            paper_id=paper_id,
-            report_type="RESEARCH_GAP",
-            title="Research Gap Analysis",
-            content=answer
-        )
-
-        return {
-            "report_id": report.id,
-            "paper_id": paper_id,
-            "report_type": report.report_type,
-            "title": report.title,
-            "analysis": answer
-        }
+        if "content" in result:
+            result["analysis"] = result.pop("content")
+        return result

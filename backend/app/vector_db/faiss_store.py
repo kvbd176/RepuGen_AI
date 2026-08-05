@@ -89,35 +89,10 @@ class FAISSStore:
     def is_healthy(self):
         if self.index.ntotal == 0:
             return False
-
         if self.index.ntotal != len(self.metadata):
             return False
-
         for i, item in enumerate(self.metadata):
-            if item["vector_id"] != i:
+            if item.get("vector_id", i) != i:
                 return False
 
         return True
-
-    def rebuild(
-        self,
-        embeddings
-    ):
-        import faiss
-
-        self.index = faiss.IndexFlatIP(384)
-        self.metadata = []
-
-        for item in embeddings:
-
-            self.index.add(item["embedding"])
-
-            self.metadata.append(
-                {
-                    "chunk_id": item["chunk_id"],
-                    "paper_id": item["paper_id"],
-                    "page": item["page"]
-                }
-            )
-
-        self.save()

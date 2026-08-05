@@ -23,5 +23,5 @@ class Report(Base):
     sections = Column(JSON, nullable=True)
     created_at = Column(DateTime(timezone=True),server_default=func.now())
     user = relationship("User")
-    paper = relationship("Paper",foreign_keys=[paper_id])
+    paper = relationship("Paper",foreign_keys=[paper_id],back_populates="reports")
     comparison_paper = relationship("Paper",foreign_keys=[comparison_paper_id])

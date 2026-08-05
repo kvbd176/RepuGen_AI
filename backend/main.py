@@ -6,21 +6,26 @@ from app.vector_db.faiss_store import FAISSStore
 from app.api.auth import router as auth_router
 from app.api.papers import router as paper_router
 from app.database.database import Base, engine
-from app.api.chunks import router as chunk_router
-from app.api.embeddings import router as embedding_router
-from app.api.retrieval import router as retrieval_router
 from app.api.chat import router as chat_router
 from app.api.admin import router as admin_router
-from app.api.reports import router as reports_router
-from app.api.literature import router as literature_router
-from app.api.gap import router as gap_router
+from app.api.reports import router as report_router
 from app.api.compare import router as compare_router
-from app.api.mentor import router as mentor_router
-from app.api.roadmap import router as roadmap_router
-from app.api.debate import router as debate_router
-from app.api.evolution import router as evolution_router
-from app.api.citation import router as citation_router
+
 from app.api.dashboard import router as dashboard_router
+from app.api.workspace import router as workspace_router
+from app.api.notes import router as notes_router
+from app.api.reading_state import router as reading_state_router
+from app.api.research import router as research_router
+
+from app.models.user import User
+from app.models.paper import Paper
+from app.models.chunk import Chunk
+from app.models.chat import Chat
+from app.models.report import Report
+from app.models.generated_output import GeneratedOutput
+from app.models.note import Note
+from app.models.highlight import Highlight
+from app.models.paper_reading_state import PaperReadingState
 
 Base.metadata.create_all(bind=engine)
 
@@ -31,21 +36,17 @@ app = FastAPI(
 
 app.include_router(auth_router)
 app.include_router(paper_router)
-app.include_router(chunk_router)
-app.include_router(embedding_router)
-app.include_router(retrieval_router)
 app.include_router(chat_router)
 app.include_router(admin_router)
-app.include_router(reports_router)
-app.include_router(literature_router)
-app.include_router(gap_router)
+app.include_router(report_router)
+
 app.include_router(compare_router)
-app.include_router(mentor_router)
-app.include_router(roadmap_router)
-app.include_router(debate_router)
-app.include_router(evolution_router)
-app.include_router(citation_router)
+
 app.include_router(dashboard_router)
+app.include_router(workspace_router)
+app.include_router(notes_router)
+app.include_router(reading_state_router)
+app.include_router(research_router)
 
 @app.on_event("startup")
 def startup():

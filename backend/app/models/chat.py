@@ -21,4 +21,4 @@ class Chat(Base):
     citations = Column(JSON,nullable=True)
     created_at = Column(DateTime(timezone=True),server_default=func.now())
     user = relationship("User")
-    paper = relationship("Paper")
+    paper = relationship("Paper",back_populates="chats")

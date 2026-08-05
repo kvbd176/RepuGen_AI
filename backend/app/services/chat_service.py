@@ -1,34 +1,37 @@
-from json import dumps, loads
 from sqlalchemy.orm import Session
 from app.models.chat import Chat
-from app.models.chunk import Chunk
 from app.services.llm_service import LLMService
 from app.services.retrieval_service import RetrievalService
-from app.utils.prompt_loader import load_prompt
+from app.ai.prompt_registry import PROMPTS
+from app.ai.context_builder import ContextBuilder
 
 class ChatService:
     def __init__(self):
         self.retriever = RetrievalService()
         self.llm = LLMService()
+
     def ask(self,db: Session,user_id: int,paper_id: int,question: str):
-        chunks = self.retriever.search(db=db,paper_id=paper_id,query=question,top_k=5)
-        context = "\n\n".join(
-            chunk["text"]
-            for chunk in chunks
+        chunks = self.retriever.search(
+            db=db,
+            paper_id=paper_id,
+            query=question,
+            top_k=5
         )
-        system_prompt = load_prompt("chat")
+        if not chunks:
+            context = ("No relevant paper information was found.")
+        else:
+            context = ContextBuilder.build_with_pages(chunks)
         user_prompt = f"""
-        Context: {context}
-        Question: {question}
-        Answer only from the supplied context.
-        If the answer cannot be found,
-        say that the paper doesn't contain enough information.
-        Always answer clearly.
+        Research Paper Context:{context}
+        Question:{question}
+        Answer only using the supplied context.
+        If the answer is unavailable,
+        clearly mention that the paper does not contain enough information.
         """
-        messages=[
+        messages = [
             {
                 "role": "system",
-                "content": system_prompt
+                "content": PROMPTS["chat"]
             },
             {
                 "role": "user",
@@ -58,41 +61,40 @@ class ChatService:
             "answer": answer,
             "citations": citations
         }
+
     def history(self,db: Session,user_id: int,paper_id: int):
-        return (db.query(Chat).filter(
+        return (
+            db.query(Chat)
+            .filter(
                 Chat.user_id == user_id,
                 Chat.paper_id == paper_id
             )
             .order_by(Chat.created_at.asc())
             .all()
         )
+
     def get_chat(self,db: Session,user_id: int,chat_id: int):
-        return (db.query(Chat).filter(
+        return (
+            db.query(Chat).filter(
                 Chat.id == chat_id,
                 Chat.user_id == user_id
-            )
-            .first()
+            ).first()
         )
+
     def delete_chat(self,db: Session,user_id: int,chat_id: int):
-        chat = (db.query(Chat).filter(
-                Chat.id == chat_id,
-                Chat.user_id == user_id
-            )
-            .first()
-        )
+        chat = self.get_chat(db,user_id,chat_id)
         if not chat:
             return False
         db.delete(chat)
         db.commit()
         return True
+
     def clear_paper_chat(self,db: Session,user_id: int,paper_id: int):
-        chats = (db.query(Chat).filter(
+        (
+            db.query(Chat).filter(
                 Chat.user_id == user_id,
                 Chat.paper_id == paper_id
-            )
-            .all()
+            ).delete()
         )
-        for chat in chats:
-            db.delete(chat)
         db.commit()
         return True

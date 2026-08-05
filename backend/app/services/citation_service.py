@@ -1,84 +1,29 @@
 from sqlalchemy.orm import Session
-
-from app.services.llm_service import LLMService
-from app.services.report_service import ReportService
-from app.services.retrieval_service import RetrievalService
-from app.utils.prompt_loader import load_prompt
-
+from app.models.user import User
+from app.ai.ai_analysis_service import AIAnalysisService
 
 class CitationService:
-
     def __init__(self):
-        self.retriever = RetrievalService()
-        self.llm = LLMService()
-        self.reports = ReportService()
+        self.ai = AIAnalysisService()
 
     def generate(
         self,
         db: Session,
-        user_id: int,
+        user: User,
         paper_id: int
     ):
-
-        chunks = self.retriever.search(
+        return self.ai.generate(
             db=db,
+            user=user,
             paper_id=paper_id,
-            query="Evaluate research paper quality and trustworthiness.",
-            top_k=15
-        )
-
-        if not chunks:
-            return {
-                "report_id": None,
-                "trust_score": "No paper content available."
-            }
-
-        context = "\n\n".join(
-            chunk["text"]
-            for chunk in chunks
-        )
-
-        system_prompt = load_prompt("citation")
-
-        user_prompt = f"""
-Paper Context:
-
-{context}
-
-Evaluate the research paper.
-
-Use every heading from the system prompt.
-
-Do not hallucinate.
-
-If something is missing,
-state that clearly.
-"""
-
-        messages = [
-            {
-                "role": "system",
-                "content": system_prompt
-            },
-            {
-                "role": "user",
-                "content": user_prompt
-            }
-        ]
-
-        analysis = self.llm.generate(messages)
-
-        report = self.reports.create(
-            db=db,
-            user_id=user_id,
-            paper_id=paper_id,
-            comparison_paper_id=None,
-            report_type="CITATION_TRUST_SCORE",
+            module="citation_trust_score",
             title="Citation Trust Score",
-            content=analysis
+            report_type="CITATION_TRUST_SCORE",
+            retrieval_query=(
+                "Evaluate the research paper "
+                "quality, methodology, evidence, "
+                "dataset, and reliability."
+            ),
+            top_k=15,
+            include_pages=True
         )
-
-        return {
-            "report_id": report.id,
-            "trust_score": analysis
-        }

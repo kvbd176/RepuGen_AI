@@ -21,3 +21,8 @@ class Paper(Base):
 
     user = relationship("User", back_populates="papers")
     chunks = relationship("Chunk", back_populates="paper", cascade="all, delete-orphan")
+    generated_outputs = relationship("GeneratedOutput",back_populates="paper",cascade="all, delete-orphan",)
+    reports = relationship("Report",foreign_keys="Report.paper_id",cascade="all, delete-orphan")
+    chats = relationship("Chat",cascade="all, delete-orphan")
+    notes = relationship("Note",back_populates="paper",cascade="all, delete-orphan")
+    highlights = relationship("Highlight",back_populates="paper",cascade="all, delete-orphan")

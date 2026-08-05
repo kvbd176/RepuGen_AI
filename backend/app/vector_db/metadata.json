@@ -1,42 +1,80 @@
 [
     {
+        "vector_id": 0,
         "chunk_id": 5,
         "paper_id": 2,
         "page": 4
     },
     {
+        "vector_id": 1,
         "chunk_id": 6,
         "paper_id": 2,
         "page": 8
     },
     {
-        "chunk_id": 12,
-        "paper_id": 2,
-        "page": 20
-    },
-    {
+        "vector_id": 2,
         "chunk_id": 7,
         "paper_id": 2,
         "page": 10
     },
     {
+        "vector_id": 3,
         "chunk_id": 8,
         "paper_id": 2,
         "page": 12
     },
     {
+        "vector_id": 4,
         "chunk_id": 9,
         "paper_id": 2,
         "page": 15
     },
     {
+        "vector_id": 5,
         "chunk_id": 10,
         "paper_id": 2,
         "page": 17
     },
     {
+        "vector_id": 6,
         "chunk_id": 11,
         "paper_id": 2,
         "page": 19
+    },
+    {
+        "vector_id": 7,
+        "chunk_id": 12,
+        "paper_id": 2,
+        "page": 20
+    },
+    {
+        "vector_id": 8,
+        "chunk_id": 13,
+        "paper_id": 3,
+        "page": 2
+    },
+    {
+        "vector_id": 9,
+        "chunk_id": 14,
+        "paper_id": 3,
+        "page": 3
+    },
+    {
+        "vector_id": 10,
+        "chunk_id": 15,
+        "paper_id": 3,
+        "page": 4
+    },
+    {
+        "vector_id": 11,
+        "chunk_id": 16,
+        "paper_id": 3,
+        "page": 6
+    },
+    {
+        "vector_id": 12,
+        "chunk_id": 17,
+        "paper_id": 3,
+        "page": 7
     }
 ]
