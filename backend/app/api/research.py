@@ -14,6 +14,7 @@ from app.services.roadmap_service import RoadmapService
 from app.services.debate_service import DebateService
 from app.services.evolution_service import EvolutionService
 from app.services.citation_service import CitationService
+from app.services.summary_service import SummaryService
 
 
 router = APIRouter(
@@ -137,5 +138,20 @@ def generate_citation(
     return citation_service.generate(
         db=db,
         user=current_user,
+        paper_id=paper_id
+    )
+
+
+@router.post("/summary/{paper_id}")
+def generate_summary(
+    paper_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user)
+):
+    service = SummaryService()
+
+    return service.generate(
+        db=db,
+        user=user,
         paper_id=paper_id
     )

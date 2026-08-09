@@ -16,6 +16,8 @@ from app.api.workspace import router as workspace_router
 from app.api.notes import router as notes_router
 from app.api.reading_state import router as reading_state_router
 from app.api.research import router as research_router
+from app.api.highlight import router as highlight_router
+from app.api.related_papers import router as related_papers_router
 
 from app.models.user import User
 from app.models.paper import Paper
@@ -39,7 +41,6 @@ app.include_router(paper_router)
 app.include_router(chat_router)
 app.include_router(admin_router)
 app.include_router(report_router)
-
 app.include_router(compare_router)
 
 app.include_router(dashboard_router)
@@ -47,6 +48,8 @@ app.include_router(workspace_router)
 app.include_router(notes_router)
 app.include_router(reading_state_router)
 app.include_router(research_router)
+app.include_router(highlight_router)
+app.include_router(related_papers_router)
 
 @app.on_event("startup")
 def startup():

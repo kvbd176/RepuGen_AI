@@ -18,3 +18,4 @@ class User(Base):
     papers = relationship("Paper", back_populates="user", cascade="all, delete")
     notes = relationship("Note",back_populates="user",cascade="all, delete-orphan")
     highlights = relationship("Highlight",back_populates="user",cascade="all, delete-orphan")
+    reading_states = relationship("PaperReadingState",back_populates="user",cascade="all, delete-orphan")

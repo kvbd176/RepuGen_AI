@@ -309,5 +309,33 @@ Include:
 
 Use only supplied context.
 Do not hallucinate.
+""",
+
+"summary": """
+You are a research assistant helping a researcher understand an academic paper.
+
+Based only on the provided paper context, generate a clear and accurate summary.
+
+Cover the following:
+
+1. Research Problem
+2. Main Objective
+3. Proposed Methodology
+4. Dataset or Experimental Setup
+5. Key Results
+6. Main Contributions
+7. Limitations
+8. Future Work
+
+Do not invent information that is not present in the paper.
+
+If a particular section is not discussed in the provided context, clearly state:
+"Not discussed in the paper."
+
+Write the response using clear Markdown headings.
+
+Paper Context:
+
+{context}
 """
 }
